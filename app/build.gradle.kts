@@ -16,8 +16,8 @@ android {
     applicationId = "com.aistudio.weather.glsmph"
     minSdk = 26
     targetSdk = 36
-    versionCode = 9
-    versionName = "5.3.1"
+    versionCode = 10
+    versionName = "5.3.2"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }
@@ -26,10 +26,13 @@ android {
   // and updating Android apps in AI Studio.
   signingConfigs {
     create("release") {
-      val keystorePath = System.getenv("KEYSTORE_PATH") ?: "${rootDir}/my-upload-key.jks"
-      storeFile = file(keystorePath)
+      val defaultKeystore =
+          if (file("keystore.jks").exists()) file("keystore.jks")
+          else file("${rootDir}/my-upload-key.jks")
+      val keystorePath = System.getenv("KEYSTORE_PATH")
+      storeFile = if (!keystorePath.isNullOrBlank()) file(keystorePath) else defaultKeystore
       storePassword = System.getenv("STORE_PASSWORD")
-      keyAlias = "upload"
+      keyAlias = System.getenv("KEY_ALIAS")?.takeIf { it.isNotBlank() } ?: "upload"
       keyPassword = System.getenv("KEY_PASSWORD")
     }
     create("debugConfig") {

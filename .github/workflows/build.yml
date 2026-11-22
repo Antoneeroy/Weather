@@ -30,6 +30,7 @@ jobs:
           SECRET_KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
           SECRET_STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
           SECRET_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          SECRET_KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
         run: |
           if [ -z "$SECRET_KEYSTORE_BASE64" ] || [ -z "$SECRET_STORE_PASSWORD" ] || [ -z "$SECRET_KEY_PASSWORD" ]; then
             echo "::error::Missing required release signing secrets (KEYSTORE_BASE64, STORE_PASSWORD, or KEY_PASSWORD)."
@@ -38,23 +39,28 @@ jobs:
             exit 1
           fi
 
-          KEYSTORE_FILE="${RUNNER_TEMP}/my-upload-key.jks"
+          KEYSTORE_FILE="${GITHUB_WORKSPACE}/app/keystore.jks"
+          KEY_ALIAS_VAL="${SECRET_KEY_ALIAS:-upload}"
           echo "$SECRET_KEYSTORE_BASE64" | tr -d ' \t\r\n' | base64 --decode > "$KEYSTORE_FILE"
+          cp "$KEYSTORE_FILE" "${RUNNER_TEMP}/my-upload-key.jks"
 
-          echo "Verifying persistent release keystore (alias: upload)..."
+          echo "Verifying persistent release keystore (alias: ${KEY_ALIAS_VAL})..."
           keytool -list -v \
             -keystore "$KEYSTORE_FILE" \
             -storepass "$SECRET_STORE_PASSWORD" \
-            -alias upload | grep -E "(Alias name:|Owner:|Valid from:|SHA1:|SHA256:)"
+            -alias "$KEY_ALIAS_VAL" | grep -E "(Alias name:|Owner:|Valid from:|SHA1:|SHA256:)"
 
           echo "KEYSTORE_PATH=${KEYSTORE_FILE}" >> "$GITHUB_ENV"
           echo "STORE_PASSWORD=${SECRET_STORE_PASSWORD}" >> "$GITHUB_ENV"
           echo "KEY_PASSWORD=${SECRET_KEY_PASSWORD}" >> "$GITHUB_ENV"
+          echo "KEY_ALIAS=${KEY_ALIAS_VAL}" >> "$GITHUB_ENV"
 
-      - name: Build Signed Release APK & AAB (assembleRelease & bundleRelease)
-        run: gradle assembleRelease bundleRelease
+      - name: Build Signed Release APK & AAB (./gradlew assembleRelease bundleRelease)
+        run: |
+          chmod +x ./gradlew
+          ./gradlew assembleRelease bundleRelease
 
-      - name: Verify APK & AAB Signatures, Package Name, versionCode (> 8) & minSdkVersion (26)
+      - name: Verify APK & AAB Signatures, Package Name, versionCode (> 9) & minSdkVersion (26)
         run: |
           APK_PATH="app/build/outputs/apk/release/app-release.apk"
           AAB_PATH="app/build/outputs/bundle/release/app-release.aab"
@@ -79,8 +85,8 @@ jobs:
             echo "$BADGING" | grep -q "package: name='com.aistudio.weather.glsmph'" || { echo "::error::Package name mismatch!"; exit 1; }
             echo "$BADGING" | grep -q "sdkVersion:'26'" || { echo "::error::minSdkVersion must be 26 (Android 8.0+)!"; exit 1; }
             VERSION_CODE=$(echo "$BADGING" | sed -n "s/.*versionCode='\([0-9]*\)'.*/\1/p")
-            if [ -z "$VERSION_CODE" ] || [ "$VERSION_CODE" -le 8 ]; then
-              echo "::error::versionCode ($VERSION_CODE) must be greater than 8!"
+            if [ -z "$VERSION_CODE" ] || [ "$VERSION_CODE" -le 9 ]; then
+              echo "::error::versionCode ($VERSION_CODE) must be greater than 9!"
               exit 1
             fi
           fi
@@ -97,4 +103,4 @@ jobs:
 
       - name: Clean Up Temporary Keystore File
         if: always()
-        run: rm -f "${RUNNER_TEMP}/my-upload-key.jks"
+        run: rm -f "${GITHUB_WORKSPACE}/app/keystore.jks" "${RUNNER_TEMP}/my-upload-key.jks"
