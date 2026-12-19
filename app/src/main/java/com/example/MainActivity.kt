@@ -41,6 +41,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        window.statusBarColor = android.graphics.Color.TRANSPARENT
+        window.navigationBarColor = android.graphics.Color.TRANSPARENT
         setContent {
             val context = LocalContext.current
             val weatherViewModel: WeatherViewModel = viewModel(
@@ -216,12 +218,11 @@ fun WeatherAppRoot(
                         }
                     )
                 }
-            ) { innerPadding ->
+            ) { _ ->
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
-                        .windowInsetsPadding(WindowInsets.statusBars)
-                        .padding(top = innerPadding.calculateTopPadding()),
+                        .windowInsetsPadding(WindowInsets.statusBars),
                     contentAlignment = Alignment.TopCenter
                 ) {
                     Crossfade(

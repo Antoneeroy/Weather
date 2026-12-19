@@ -85,8 +85,8 @@ jobs:
             echo "$BADGING" | grep -q "package: name='com.aistudio.weather.glsmph'" || { echo "::error::Package name mismatch!"; exit 1; }
             echo "$BADGING" | grep -q "sdkVersion:'26'" || { echo "::error::minSdkVersion must be 26 (Android 8.0+)!"; exit 1; }
             VERSION_CODE=$(echo "$BADGING" | sed -n "s/.*versionCode='\([0-9]*\)'.*/\1/p")
-            if [ -z "$VERSION_CODE" ] || [ "$VERSION_CODE" -le 9 ]; then
-              echo "::error::versionCode ($VERSION_CODE) must be greater than 9!"
+            if [ -z "$VERSION_CODE" ] || [ "$VERSION_CODE" -le 10 ]; then
+              echo "::error::versionCode ($VERSION_CODE) must be greater than 10!"
               exit 1
             fi
           fi

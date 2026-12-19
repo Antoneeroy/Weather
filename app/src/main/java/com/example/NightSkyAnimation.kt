@@ -142,14 +142,30 @@ private fun DrawScope.drawNightSkyScene(
         }
     }
 
-    // 3. Realistic Detailed Moon & Multi-Layer Ethereal Lunar Glow
-    // Positioned neatly in the upper sky (w * 0.82, h * 0.10) to never overlap hero text
-    val pulse = 0.97f + 0.03f * sin(timeSeconds * 0.8f)
-    val driftX = sin(timeSeconds * 0.25f) * 3.dp.toPx()
-    val moonCenter = Offset(w * 0.82f + driftX, h * 0.098f)
+    // Cosmic Milky Way & Galactic Star Dust Band
+    drawOval(
+        brush = Brush.radialGradient(
+            colors = listOf(
+                Color(0x2838BDF8),
+                Color(0x18A855F7),
+                Color(0x0C6366F1),
+                Color.Transparent
+            ),
+            center = Offset(w * 0.45f, h * 0.35f),
+            radius = w * 0.75f
+        ),
+        topLeft = Offset(-w * 0.15f, h * 0.15f),
+        size = androidx.compose.ui.geometry.Size(w * 1.3f, h * 0.48f)
+    )
 
-    // Balanced realistic moon size (~32dp - 56dp depending on screen size, not oversized)
-    val moonRadius = (minDim * 0.085f * pulse).coerceIn(30.dp.toPx(), 54.dp.toPx())
+    // 3. Realistic Detailed Moon & Multi-Layer Ethereal Lunar Glow (Only in Clear Moonlight scene)
+    if (isClearMoonlight) {
+        val pulse = 0.97f + 0.03f * sin(timeSeconds * 0.8f)
+        val driftX = sin(timeSeconds * 0.25f) * 3.dp.toPx()
+        val moonCenter = Offset(w * 0.82f + driftX, h * 0.098f)
+
+        // Balanced realistic moon size (~32dp - 56dp depending on screen size, not oversized)
+        val moonRadius = (minDim * 0.085f * pulse).coerceIn(30.dp.toPx(), 54.dp.toPx())
 
     // A. Outer Ethereal Atmosphere Glow (Soft cyan-silver radiance)
     drawCircle(
@@ -359,20 +375,5 @@ private fun DrawScope.drawNightSkyScene(
         center = moonCenter
     )
 
-    // If standard night sky (not full moonlight mode), render subtle crescent earthshine phase
-    if (!isClearMoonlight) {
-        drawCircle(
-            brush = Brush.radialGradient(
-                colors = listOf(
-                    Color(0xD9060B1E),
-                    Color(0xB3080E24),
-                    Color.Transparent
-                ),
-                center = Offset(moonCenter.x - moonRadius * 0.38f, moonCenter.y - moonRadius * 0.24f),
-                radius = moonRadius * 0.90f
-            ),
-            radius = moonRadius * 0.88f,
-            center = Offset(moonCenter.x - moonRadius * 0.38f, moonCenter.y - moonRadius * 0.24f)
-        )
     }
 }

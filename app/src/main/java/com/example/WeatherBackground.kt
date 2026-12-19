@@ -63,31 +63,62 @@ fun WeatherAnimatedBackground(
                 )
             )
             .drawBehind {
-                // Ambient glassmorphism depth spheres
+                // Ambient cosmic galaxy and nebula glow layers
                 drawCircle(
                     brush = Brush.radialGradient(
                         colors = listOf(
-                            ambientGlowColor.copy(alpha = if (isDarkTheme) 0.26f else 0.20f),
+                            ambientGlowColor.copy(alpha = if (isDarkTheme) 0.28f else 0.20f),
+                            Color(0xFF38BDF8).copy(alpha = if (isDarkTheme) 0.14f else 0.08f),
                             Color.Transparent
                         ),
-                        center = Offset(size.width * 0.16f, size.height * 0.24f),
-                        radius = size.width * 0.65f
+                        center = Offset(size.width * 0.18f, size.height * 0.22f),
+                        radius = size.width * 0.72f
                     ),
-                    radius = size.width * 0.65f,
-                    center = Offset(size.width * 0.16f, size.height * 0.24f)
+                    radius = size.width * 0.72f,
+                    center = Offset(size.width * 0.18f, size.height * 0.22f)
                 )
                 drawCircle(
                     brush = Brush.radialGradient(
                         colors = listOf(
-                            Color(0xFF7C3AED).copy(alpha = if (isDarkTheme) 0.18f else 0.13f),
+                            Color(0xFFA855F7).copy(alpha = if (isDarkTheme) 0.18f else 0.12f),
+                            Color(0xFF6366F1).copy(alpha = if (isDarkTheme) 0.09f else 0.05f),
                             Color.Transparent
                         ),
-                        center = Offset(size.width * 0.88f, size.height * 0.72f),
-                        radius = size.width * 0.70f
+                        center = Offset(size.width * 0.88f, size.height * 0.68f),
+                        radius = size.width * 0.78f
                     ),
-                    radius = size.width * 0.70f,
-                    center = Offset(size.width * 0.88f, size.height * 0.72f)
+                    radius = size.width * 0.78f,
+                    center = Offset(size.width * 0.88f, size.height * 0.68f)
                 )
+                if (isDarkTheme) {
+                    // Celestial galaxy spiral & star dust nebula behind hero text and moon
+                    drawOval(
+                        brush = Brush.radialGradient(
+                            colors = listOf(
+                                Color(0xFF38BDF8).copy(alpha = 0.18f),
+                                Color(0xFF818CF8).copy(alpha = 0.12f),
+                                Color(0xFFA855F7).copy(alpha = 0.08f),
+                                Color.Transparent
+                            ),
+                            center = Offset(size.width * 0.52f, size.height * 0.38f),
+                            radius = size.width * 0.68f
+                        ),
+                        topLeft = Offset(-size.width * 0.1f, size.height * 0.18f),
+                        size = androidx.compose.ui.geometry.Size(size.width * 1.2f, size.height * 0.42f)
+                    )
+                    drawCircle(
+                        brush = Brush.radialGradient(
+                            colors = listOf(
+                                Color(0xFF0284C7).copy(alpha = 0.14f),
+                                Color.Transparent
+                            ),
+                            center = Offset(size.width * 0.50f, size.height * 0.45f),
+                            radius = size.width * 0.55f
+                        ),
+                        radius = size.width * 0.55f,
+                        center = Offset(size.width * 0.50f, size.height * 0.45f)
+                    )
+                }
             }
     ) {
         WeatherAnimationEngineLayer(

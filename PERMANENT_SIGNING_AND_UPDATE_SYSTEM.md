@@ -13,8 +13,8 @@ This document defines the **Permanent Production Signing & In-Place Update Syste
 | Requirement | App 1: **Weather** (`Antoneeroy/Weather`) | App 2: **Aroy Player** (`Antoneeroy/Aroy-player-v1`) |
 | :--- | :--- | :--- |
 | **Package Name (`applicationId`)** | `com.aistudio.weather.glsmph` *(Permanent)* | `com.aistudio.aroyplayer.vxkmp` *(Permanent)* |
-| **Release Version Code** | `9` *(Incremented from `8`)* | `222` *(Incremented from `221`)* |
-| **Release Version Name** | `5.3.1` | `2.2.2` |
+| **Release Version Code** | `11` *(Incremented from `10`)* | `222` *(Incremented from `221`)* |
+| **Release Version Name** | `5.4.0` | `2.2.2` |
 | **Minimum SDK (`minSdk`)** | `26` (Android 8.0 Oreo+) | `26` (Android 8.0 Oreo+) |
 | **Target / Compile SDK** | `36` | `36` |
 | **Dedicated Keystore File Name (Offline Backup)** | `weather-release-key.jks` | `aroy-player-release-key.jks` |

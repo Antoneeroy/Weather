@@ -72,13 +72,13 @@ val DarkGlassPalette = GlassmorphismPalette(
     accentPurple = Color(0xFFA855F7),
     accentGold = Color(0xFFFBBF24),
     accentEmerald = Color(0xFF34D399),
-    cardSurfaceTop = Color(0x2EFFFFFF),
-    cardSurfaceBottom = Color(0x12FFFFFF),
+    cardSurfaceTop = Color(0x381E2E4F),
+    cardSurfaceBottom = Color(0x18121B30),
     cardHighlightSurface = Color(0x3838BDF8),
-    cardBorderLight = Color(0x59FFFFFF),
-    cardBorderSubtle = Color(0x14FFFFFF),
-    pillBackground = Color(0x280F172A),
-    navBarSurface = Color(0xD9090D1A)
+    cardBorderLight = Color(0x5293C5FD),
+    cardBorderSubtle = Color(0x1C38BDF8),
+    pillBackground = Color(0x3D16233B),
+    navBarSurface = Color(0xEE090F21)
 )
 
 val LightGlassPalette = GlassmorphismPalette(

@@ -120,29 +120,58 @@ fun WeatherConditionArtworkIcon(
             }
 
             WeatherConditionType.CLEAR_NIGHT -> {
-                val moonCenter = Offset(w * 0.52f, h * 0.50f + bobPx * 0.4f)
-                val r = w * 0.30f
+                val moonCenter = Offset(w * 0.46f, h * 0.50f + bobPx * 0.35f)
+                val r = w * 0.34f
+
+                // Luminous outer celestial cyan/blue halo
                 drawCircle(
-                    brush = Brush.linearGradient(
-                        colors = listOf(Color(0xFFFEF08A), Color(0xFF38BDF8))
+                    brush = Brush.radialGradient(
+                        colors = listOf(
+                            Color(0x5538BDF8),
+                            Color(0x2238BDF8),
+                            Color.Transparent
+                        ),
+                        center = moonCenter,
+                        radius = r * 1.6f
                     ),
-                    radius = r,
+                    radius = r * 1.6f,
                     center = moonCenter
                 )
-                drawCircle(
-                    color = Color(0xFF0F172A),
-                    radius = r * 0.82f,
-                    center = Offset(moonCenter.x - r * 0.36f, moonCenter.y - r * 0.26f)
+
+                // Clean 3D crescent moon using vector Path difference
+                val outerPath = Path().apply {
+                    addOval(androidx.compose.ui.geometry.Rect(center = moonCenter, radius = r))
+                }
+                val innerCutout = Path().apply {
+                    addOval(
+                        androidx.compose.ui.geometry.Rect(
+                            center = Offset(moonCenter.x + r * 0.42f, moonCenter.y - r * 0.22f),
+                            radius = r * 0.88f
+                        )
+                    )
+                }
+                val crescent = Path().apply {
+                    op(outerPath, innerCutout, androidx.compose.ui.graphics.PathOperation.Difference)
+                }
+
+                drawPath(
+                    path = crescent,
+                    brush = Brush.linearGradient(
+                        colors = listOf(
+                            Color(0xFFFFFFFF),
+                            Color(0xFFBAE6FD),
+                            Color(0xFF38BDF8)
+                        ),
+                        start = Offset(moonCenter.x - r, moonCenter.y - r),
+                        end = Offset(moonCenter.x + r, moonCenter.y + r)
+                    )
                 )
+
+                // Subtle celestial star shimmer
                 drawCircle(
-                    color = Color(0xFFFDE047),
-                    radius = w * 0.045f,
-                    center = Offset(w * 0.24f, h * 0.26f)
-                )
-                drawCircle(
-                    color = Color(0xFFBAE6FD),
+                    color = Color(0xFFBAE6FD).copy(alpha = 0.85f),
                     radius = w * 0.035f,
-                    center = Offset(w * 0.78f, h * 0.24f)
+                    center = Offset(w * 0.78f, h * 0.28f)
                 )
             }
 

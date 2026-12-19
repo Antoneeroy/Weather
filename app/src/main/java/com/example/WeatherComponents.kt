@@ -463,28 +463,23 @@ fun WeatherGlassBottomNavigationBar(
     modifier: Modifier = Modifier
 ) {
     val palette = LocalGlassPalette.current
-    val navShape = RoundedCornerShape(30.dp)
+    val navShape = RoundedCornerShape(32.dp)
 
     Box(
         modifier = modifier
             .fillMaxWidth()
             .windowInsetsPadding(WindowInsets.navigationBars)
-            .padding(horizontal = 20.dp, vertical = 10.dp),
+            .padding(horizontal = 20.dp, vertical = 12.dp),
         contentAlignment = Alignment.Center
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .clip(navShape)
-                .background(palette.navBarSurface)
+                .background(Color(0xDE101A2C))
                 .border(
                     width = 1.dp,
-                    brush = Brush.linearGradient(
-                        listOf(
-                            palette.cardBorderLight,
-                            palette.cardBorderSubtle
-                        )
-                    ),
+                    color = Color(0x2EFFFFFF),
                     shape = navShape
                 )
                 .padding(horizontal = 8.dp, vertical = 8.dp)
@@ -494,21 +489,7 @@ fun WeatherGlassBottomNavigationBar(
         ) {
             WeatherDestination.entries.forEach { destination ->
                 val selected = destination == currentDestination
-                val pillWidth by animateDpAsState(
-                    targetValue = if (selected) 88.dp else 64.dp,
-                    animationSpec = tween(250),
-                    label = "nav_pill_w"
-                )
-                val pillBg by animateColorAsState(
-                    targetValue = if (selected) palette.accentCyan.copy(alpha = 0.22f) else Color.Transparent,
-                    animationSpec = tween(250),
-                    label = "nav_pill_bg"
-                )
-                val contentColor by animateColorAsState(
-                    targetValue = if (selected) palette.accentCyan else palette.secondaryText,
-                    animationSpec = tween(250),
-                    label = "nav_content_color"
-                )
+                val contentColor = if (selected) Color(0xFF38BDF8) else Color(0xFF94A3B8)
 
                 val icon = when (destination) {
                     WeatherDestination.HOME -> if (selected) Icons.Filled.Home else Icons.Outlined.Home
@@ -520,25 +501,39 @@ fun WeatherGlassBottomNavigationBar(
                 Column(
                     modifier = Modifier
                         .minimumInteractiveComponentSize()
-                        .width(pillWidth)
-                        .clip(RoundedCornerShape(22.dp))
-                        .background(pillBg)
+                        .clip(RoundedCornerShape(20.dp))
                         .clickable { onNavigate(destination) }
-                        .padding(vertical = 8.dp)
+                        .padding(horizontal = 6.dp, vertical = 4.dp)
                         .testTag("nav_tab_${destination.route}"),
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(3.dp)
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
-                    Icon(
-                        imageVector = icon,
-                        contentDescription = destination.label,
-                        tint = contentColor,
-                        modifier = Modifier.size(22.dp)
-                    )
+                    Box(
+                        modifier = Modifier
+                            .size(width = 64.dp, height = 32.dp)
+                            .then(
+                                if (selected) {
+                                    Modifier
+                                        .clip(CircleShape)
+                                        .background(Color(0x3838BDF8))
+                                        .border(0.5.dp, Color(0x4038BDF8), CircleShape)
+                                } else {
+                                    Modifier
+                                }
+                            ),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            imageVector = icon,
+                            contentDescription = destination.label,
+                            tint = contentColor,
+                            modifier = Modifier.size(20.dp)
+                        )
+                    }
                     Text(
                         text = destination.label,
-                        style = MaterialTheme.typography.labelMedium,
-                        fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
                         color = contentColor,
                         maxLines = 1
                     )

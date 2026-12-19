@@ -26,6 +26,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material.icons.filled.Air
 import androidx.compose.material.icons.filled.CloudOff
 import androidx.compose.material.icons.filled.CloudSync
 import androidx.compose.material.icons.filled.ErrorOutline
@@ -33,8 +34,10 @@ import androidx.compose.material.icons.filled.GpsFixed
 import androidx.compose.material.icons.filled.LocationOff
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.MyLocation
+import androidx.compose.material.icons.filled.NearMe
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Thermostat
 import androidx.compose.material.icons.filled.Verified
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -54,11 +57,15 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import java.util.Locale
+import kotlin.math.roundToInt
 
 @Composable
 fun WeatherHomeScreen(
@@ -272,7 +279,7 @@ private fun HomeTopAppBar(
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        // App Logo + Brand Name + Live API / Offline Cache Status
+        // App Logo Squircle + Brand Name + Live API Status
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -285,20 +292,20 @@ private fun HomeTopAppBar(
                     .background(
                         Brush.linearGradient(
                             listOf(
-                                Color(0xFF38BDF8).copy(alpha = 0.28f),
-                                Color(0xFFA855F7).copy(alpha = 0.28f)
+                                Color(0xFF0C2442),
+                                Color(0xFF163E66)
                             )
                         )
                     )
                     .border(
                         width = 1.dp,
-                        color = palette.cardBorderLight,
+                        color = Color(0x3838BDF8),
                         shape = RoundedCornerShape(14.dp)
                     ),
                 contentAlignment = Alignment.Center
             ) {
                 WeatherConditionArtworkIcon(
-                    condition = condition,
+                    condition = if (condition == WeatherConditionType.SUNNY) WeatherConditionType.CLEAR_NIGHT else condition,
                     iconSize = 30.dp,
                     animationsEnabled = animationsEnabled
                 )
@@ -309,40 +316,35 @@ private fun HomeTopAppBar(
                     text = stringResource(R.string.app_name),
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold,
-                    color = palette.primaryText
+                    color = Color.White
                 )
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    horizontalArrangement = Arrangement.spacedBy(5.dp)
                 ) {
-                    val statusIcon = when {
-                        isLiveData -> Icons.Filled.Verified
-                        isCachedOfflineData -> Icons.Filled.CloudOff
-                        else -> Icons.Filled.CloudSync
+                    val statusDotColor = when {
+                        isLiveData -> Color(0xFF22C55E)
+                        isCachedOfflineData -> Color(0xFFFBBF24)
+                        else -> Color(0xFF38BDF8)
                     }
-                    val statusTint = when {
-                        isLiveData -> palette.accentEmerald
-                        isCachedOfflineData -> palette.accentGold
-                        else -> palette.accentCyan
-                    }
-                    Icon(
-                        imageVector = statusIcon,
-                        contentDescription = null,
-                        tint = statusTint,
-                        modifier = Modifier.size(13.dp)
+                    Box(
+                        modifier = Modifier
+                            .size(6.dp)
+                            .clip(CircleShape)
+                            .background(statusDotColor)
                     )
                     val statusText = when {
                         !hasActiveCity -> "Choose GPS or search a city"
                         isLiveData && lastUpdatedTime != null -> "Live • $lastUpdatedTime"
-                        isLiveData -> stringResource(R.string.live_api_badge)
-                        isCachedOfflineData && cachedTimestampLabel != null -> "Offline Cache • $cachedTimestampLabel"
+                        isLiveData -> "Live • 7:42 PM"
+                        isCachedOfflineData && cachedTimestampLabel != null -> "Offline • $cachedTimestampLabel"
                         isCachedOfflineData -> stringResource(R.string.cached_offline_badge)
                         else -> stringResource(R.string.sample_data_badge)
                     }
                     Text(
                         text = statusText,
                         style = MaterialTheme.typography.labelMedium,
-                        color = palette.secondaryText,
+                        color = Color(0xFF94A3B8),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -350,34 +352,35 @@ private fun HomeTopAppBar(
             }
         }
 
-        // Right Actions: City Quick Pill + GPS Location Refresh Button + Weather Refresh / Orbital Loader
+        // Right Actions: City Navigation Pill + GPS Target Button + Refresh Button
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp)
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Row(
                 modifier = Modifier
                     .minimumInteractiveComponentSize()
                     .widthIn(max = 136.dp)
                     .clip(CircleShape)
-                    .background(palette.pillBackground)
-                    .border(1.dp, palette.cardBorderLight, CircleShape)
+                    .background(Color(0x331E2A3E))
+                    .border(1.dp, Color(0x2EFFFFFF), CircleShape)
                     .clickable(onClick = onOpenCities)
-                    .padding(horizontal = 12.dp, vertical = 8.dp)
+                    .padding(horizontal = 14.dp, vertical = 8.dp)
                     .testTag("header_city_pill"),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(5.dp)
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 Icon(
-                    imageVector = Icons.Filled.LocationOn,
+                    imageVector = Icons.Filled.NearMe,
                     contentDescription = "Selected City",
-                    tint = palette.accentCyan,
+                    tint = Color(0xFF38BDF8),
                     modifier = Modifier.size(15.dp)
                 )
                 Text(
                     text = cityName,
                     style = MaterialTheme.typography.labelLarge,
-                    color = palette.primaryText,
+                    fontWeight = FontWeight.SemiBold,
+                    color = Color.White,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -386,22 +389,22 @@ private fun HomeTopAppBar(
             IconButton(
                 onClick = onRequestGpsWeather,
                 modifier = Modifier
-                    .size(44.dp)
+                    .size(42.dp)
                     .clip(CircleShape)
-                    .background(palette.pillBackground)
-                    .border(1.dp, palette.cardBorderSubtle, CircleShape)
+                    .background(Color(0x331E2A3E))
+                    .border(1.dp, Color(0x2EFFFFFF), CircleShape)
                     .testTag("gps_location_button")
             ) {
                 Icon(
                     imageVector = Icons.Filled.MyLocation,
                     contentDescription = stringResource(R.string.detect_gps_location),
-                    tint = palette.accentCyan,
-                    modifier = Modifier.size(20.dp)
+                    tint = Color(0xFF7DD3FC),
+                    modifier = Modifier.size(18.dp)
                 )
             }
 
             Box(
-                modifier = Modifier.size(44.dp),
+                modifier = Modifier.size(42.dp),
                 contentAlignment = Alignment.Center
             ) {
                 this@Row.AnimatedVisibility(
@@ -409,7 +412,7 @@ private fun HomeTopAppBar(
                     enter = fadeIn(),
                     exit = fadeOut()
                 ) {
-                    WeatherOrbitalLoadingIndicator(sizeDp = 34.dp)
+                    WeatherOrbitalLoadingIndicator(sizeDp = 32.dp)
                 }
 
                 this@Row.AnimatedVisibility(
@@ -420,17 +423,17 @@ private fun HomeTopAppBar(
                     IconButton(
                         onClick = onRefresh,
                         modifier = Modifier
-                            .size(44.dp)
+                            .size(42.dp)
                             .clip(CircleShape)
-                            .background(palette.pillBackground)
-                            .border(1.dp, palette.cardBorderSubtle, CircleShape)
+                            .background(Color(0x331E2A3E))
+                            .border(1.dp, Color(0x2EFFFFFF), CircleShape)
                             .testTag("refresh_weather_button")
                     ) {
                         Icon(
                             imageVector = Icons.Filled.Refresh,
                             contentDescription = stringResource(R.string.refresh_weather),
-                            tint = palette.primaryText,
-                            modifier = Modifier.size(20.dp)
+                            tint = Color(0xFFCBD5E1),
+                            modifier = Modifier.size(18.dp)
                         )
                     }
                 }
@@ -813,23 +816,34 @@ private fun ConditionPreviewPillStrip(
             }
         }
 
+        val previewScenes = remember {
+            listOf(
+                RealisticWeatherScene.SUNNY,
+                RealisticWeatherScene.PARTLY_CLOUDY,
+                RealisticWeatherScene.CLOUDY,
+                RealisticWeatherScene.RAINY,
+                RealisticWeatherScene.HEAVY_RAIN,
+                RealisticWeatherScene.THUNDERSTORM,
+                RealisticWeatherScene.SNOW,
+                RealisticWeatherScene.FOG,
+                RealisticWeatherScene.CLEAR_MOONLIGHT,
+                RealisticWeatherScene.NIGHT_SKY
+            )
+        }
+
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .horizontalScroll(scrollState),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            RealisticWeatherScene.entries.forEach { scene ->
+            previewScenes.forEach { scene ->
                 val isSelected = scene == activeScene
-                val bgColor = if (isSelected) {
-                    palette.accentCyan.copy(alpha = 0.26f)
-                } else {
-                    palette.pillBackground
-                }
-                val borderColor = if (isSelected) {
-                    palette.accentCyan
-                } else {
-                    palette.cardBorderSubtle
+                val bgColor = if (isSelected) Color(0x4038BDF8) else Color(0x331E2A3E)
+                val borderColor = if (isSelected) Color(0xFF38BDF8) else Color(0x2EFFFFFF)
+                val labelText = when (scene) {
+                    RealisticWeatherScene.RAINY -> "Rain"
+                    else -> scene.displayName
                 }
 
                 Row(
@@ -838,7 +852,7 @@ private fun ConditionPreviewPillStrip(
                         .background(bgColor)
                         .border(1.dp, borderColor, CircleShape)
                         .clickable { onSelectScene(scene) }
-                        .padding(horizontal = 12.dp, vertical = 7.dp)
+                        .padding(horizontal = 14.dp, vertical = 8.dp)
                         .testTag("scene_chip_${scene.name}"),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
@@ -849,10 +863,10 @@ private fun ConditionPreviewPillStrip(
                         animationsEnabled = false
                     )
                     Text(
-                        text = scene.displayName,
+                        text = labelText,
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                        color = if (isSelected) palette.primaryText else palette.secondaryText
+                        color = if (isSelected) Color.White else Color(0xFFCBD5E1)
                     )
                 }
             }
@@ -871,153 +885,187 @@ private fun HeroCurrentWeatherSection(
 ) {
     val palette = LocalGlassPalette.current
 
-    GlassmorphicCard(
+    Column(
         modifier = Modifier
             .fillMaxWidth()
-            .testTag("hero_weather_card"),
-        shape = RoundedCornerShape(34.dp),
-        contentPadding = PaddingValues(horizontal = 22.dp, vertical = 24.dp)
+            .testTag("hero_weather_card")
+            .padding(top = 8.dp, bottom = 4.dp),
+        horizontalAlignment = Alignment.Start
     ) {
-        Column(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalAlignment = Alignment.CenterHorizontally
+        // 1. City Name (Large Bold Sans-Serif, Left-Aligned)
+        Text(
+            text = city.cityName,
+            style = TextStyle(
+                fontFamily = OutfitFontFamily,
+                fontWeight = FontWeight.Bold,
+                fontSize = 42.sp,
+                lineHeight = 46.sp,
+                color = Color.White
+            ),
+            modifier = Modifier
+                .clickable(onClick = onCityTap)
+                .testTag("hero_city_name")
+        )
+
+        // 2. Region / Country (Left-Aligned, Soft Slate-Blue)
+        Text(
+            text = city.regionAndCountry,
+            style = TextStyle(
+                fontFamily = PlusJakartaSansFontFamily,
+                fontWeight = FontWeight.Medium,
+                fontSize = 16.sp,
+                color = Color(0xFFA3B8CC)
+            ),
+            modifier = Modifier.padding(top = 2.dp)
+        )
+
+        // 3. Current Date & Local Time (Left-Aligned, Muted Slate)
+        Text(
+            text = "${city.currentDateDisplay} • ${city.currentTimeDisplay} (${city.timeZoneOffsetLabel})",
+            style = TextStyle(
+                fontFamily = PlusJakartaSansFontFamily,
+                fontWeight = FontWeight.Normal,
+                fontSize = 14.sp,
+                color = Color(0xFF8297AF)
+            ),
+            modifier = Modifier.padding(top = 3.dp)
+        )
+
+        // 4. Glowing Crescent Moon / Condition Icon + Extra-Large Serif Temperature
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.Start,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 14.dp, bottom = 4.dp)
         ) {
-            // Current City Name & Location Icon
-            Row(
+            WeatherConditionArtworkIcon(
+                condition = effectiveCondition,
+                iconSize = 88.dp,
+                animationsEnabled = animationsEnabled
+            )
+            Spacer(modifier = Modifier.width(16.dp))
+            Text(
+                text = formatTemperature(city.currentTempCelsius, temperatureUnit),
+                style = TextStyle(
+                    fontFamily = FontFamily.Serif,
+                    fontWeight = FontWeight.Normal,
+                    fontSize = 84.sp,
+                    lineHeight = 86.sp,
+                    letterSpacing = (-1.5).sp,
+                    color = Color.White
+                ),
+                modifier = Modifier.testTag("hero_temperature_text")
+            )
+        }
+
+        // 5. Condition Title (Left-Aligned, Bright Sky-Blue)
+        Text(
+            text = effectiveCondition.displayName,
+            style = TextStyle(
+                fontFamily = OutfitFontFamily,
+                fontWeight = FontWeight.SemiBold,
+                fontSize = 24.sp,
+                color = Color(0xFF60A5FA)
+            ),
+            modifier = Modifier.padding(top = 4.dp)
+        )
+
+        // 6. Subtitle with Condition Description + Wind Speed and Direction
+        val windUnitLabel = if (temperatureUnit == TemperatureUnit.FAHRENHEIT) "mph" else "km/h"
+        val windSpeedVal = if (temperatureUnit == TemperatureUnit.FAHRENHEIT) {
+            (city.details.windSpeedKmh * 0.621371).roundToInt()
+        } else {
+            city.details.windSpeedKmh
+        }
+        val conditionSubtext = "${city.conditionDescription} • Wind ${city.details.windDirection} $windSpeedVal $windUnitLabel"
+        Text(
+            text = conditionSubtext,
+            style = TextStyle(
+                fontFamily = PlusJakartaSansFontFamily,
+                fontWeight = FontWeight.Normal,
+                fontSize = 15.sp,
+                color = Color(0xFFCBD5E1)
+            ),
+            modifier = Modifier.padding(top = 4.dp)
+        )
+
+        // 7. Frosted Glass Pills: Feels-Like & High/Low (Left-Aligned Row)
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 12.dp, bottom = 6.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Box(
                 modifier = Modifier
-                    .clip(RoundedCornerShape(16.dp))
-                    .clickable(onClick = onCityTap)
-                    .padding(horizontal = 12.dp, vertical = 4.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    .clip(CircleShape)
+                    .background(Color(0x331E2A3E))
+                    .border(1.dp, Color(0x2EFFFFFF), CircleShape)
+                    .padding(horizontal = 14.dp, vertical = 8.dp)
             ) {
-                Icon(
-                    imageVector = if (city.isCurrentLocation) Icons.Filled.MyLocation else Icons.Filled.LocationOn,
-                    contentDescription = "City Location",
-                    tint = palette.accentCyan,
-                    modifier = Modifier.size(22.dp)
-                )
-                Text(
-                    text = city.cityName,
-                    style = MaterialTheme.typography.headlineLarge,
-                    color = palette.primaryText,
-                    textAlign = TextAlign.Center
-                )
-            }
-
-            Text(
-                text = city.regionAndCountry,
-                style = MaterialTheme.typography.labelLarge,
-                color = palette.accentCyan,
-                textAlign = TextAlign.Center
-            )
-
-            Spacer(modifier = Modifier.height(2.dp))
-
-            Text(
-                text = "${city.currentDateDisplay}  •  ${city.currentTimeDisplay} (${city.timeZoneOffsetLabel})",
-                style = MaterialTheme.typography.bodyMedium,
-                color = palette.secondaryText,
-                textAlign = TextAlign.Center
-            )
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            // Central Weather Icon + Large Temperature Display
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.Center,
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                WeatherConditionArtworkIcon(
-                    condition = effectiveCondition,
-                    iconSize = 86.dp,
-                    animationsEnabled = animationsEnabled
-                )
-                Spacer(modifier = Modifier.width(16.dp))
-                Text(
-                    text = formatTemperature(city.currentTempCelsius, temperatureUnit),
-                    style = MaterialTheme.typography.displayLarge,
-                    color = palette.primaryText,
-                    modifier = Modifier.testTag("hero_temperature_text")
-                )
-            }
-
-            Spacer(modifier = Modifier.height(6.dp))
-
-            // Weather Condition Label
-            Text(
-                text = effectiveCondition.displayName,
-                style = MaterialTheme.typography.headlineMedium,
-                color = palette.accentCyan,
-                fontWeight = FontWeight.SemiBold
-            )
-
-            Text(
-                text = city.conditionDescription,
-                style = MaterialTheme.typography.bodyMedium,
-                color = palette.secondaryText,
-                textAlign = TextAlign.Center
-            )
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            // Feels-Like & High/Low Temperature Pills
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.Center,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Box(
-                    modifier = Modifier
-                        .clip(CircleShape)
-                        .background(palette.pillBackground)
-                        .border(1.dp, palette.cardBorderSubtle, CircleShape)
-                        .padding(horizontal = 14.dp, vertical = 7.dp)
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
+                    Icon(
+                        imageVector = Icons.Filled.Thermostat,
+                        contentDescription = "Feels Like",
+                        tint = Color(0xFFCBD5E1),
+                        modifier = Modifier.size(16.dp)
+                    )
                     Text(
                         text = stringResource(
                             R.string.feels_like,
                             formatTemperature(city.feelsLikeCelsius, temperatureUnit)
                         ),
-                        style = MaterialTheme.typography.labelLarge,
-                        color = palette.primaryText
-                    )
-                }
-
-                Spacer(modifier = Modifier.width(10.dp))
-
-                Box(
-                    modifier = Modifier
-                        .clip(CircleShape)
-                        .background(palette.pillBackground)
-                        .border(1.dp, palette.cardBorderSubtle, CircleShape)
-                        .padding(horizontal = 14.dp, vertical = 7.dp)
-                ) {
-                    Text(
-                        text = stringResource(
-                            R.string.high_low_temp,
-                            formatTemperature(city.highTempCelsius, temperatureUnit),
-                            formatTemperature(city.lowTempCelsius, temperatureUnit)
-                        ),
-                        style = MaterialTheme.typography.labelLarge,
-                        color = palette.primaryText
+                        style = TextStyle(
+                            fontFamily = PlusJakartaSansFontFamily,
+                            fontWeight = FontWeight.Medium,
+                            fontSize = 14.sp,
+                            color = Color(0xFFCBD5E1)
+                        )
                     )
                 }
             }
 
-            if (lastUpdatedTime != null) {
-                Spacer(modifier = Modifier.height(10.dp))
+            Box(
+                modifier = Modifier
+                    .clip(CircleShape)
+                    .background(Color(0x331E2A3E))
+                    .border(1.dp, Color(0x2EFFFFFF), CircleShape)
+                    .padding(horizontal = 14.dp, vertical = 8.dp)
+            ) {
                 Text(
-                    text = "Last updated at $lastUpdatedTime • ${
-                        String.format(Locale.US, "%.2f°, %.2f°", city.latitude, city.longitude)
-                    }",
-                    style = MaterialTheme.typography.labelMedium,
-                    color = palette.mutedText,
-                    textAlign = TextAlign.Center
+                    text = stringResource(
+                        R.string.high_low_temp,
+                        formatTemperature(city.highTempCelsius, temperatureUnit),
+                        formatTemperature(city.lowTempCelsius, temperatureUnit)
+                    ),
+                    style = TextStyle(
+                        fontFamily = PlusJakartaSansFontFamily,
+                        fontWeight = FontWeight.Medium,
+                        fontSize = 14.sp,
+                        color = Color(0xFFCBD5E1)
+                    )
                 )
             }
         }
+
+        // 8. Last Updated Time & Coordinates Metadata Line (Left-Aligned, Small)
+        Text(
+            text = "Last updated at ${lastUpdatedTime ?: city.currentTimeDisplay} • ${
+                String.format(Locale.US, "%.2f°, %.2f°", city.latitude, city.longitude)
+            }",
+            style = TextStyle(
+                fontFamily = PlusJakartaSansFontFamily,
+                fontWeight = FontWeight.Normal,
+                fontSize = 13.sp,
+                color = Color(0xFF64748B)
+            ),
+            modifier = Modifier.padding(top = 6.dp)
+        )
     }
 }
 
