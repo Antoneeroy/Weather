@@ -344,7 +344,9 @@ fun WeatherAnimationEngineLayer(
                         isStormClouds = false,
                         isNightClouds = false,
                         isDarkTheme = isDarkTheme,
-                        config = config
+                        config = config,
+                        scene = params.scene,
+                        isGoldenHour = params.isGoldenHour
                     )
                 }
 
@@ -361,7 +363,9 @@ fun WeatherAnimationEngineLayer(
                         isStormClouds = false,
                         isNightClouds = false,
                         isDarkTheme = isDarkTheme,
-                        config = config
+                        config = config,
+                        scene = params.scene,
+                        isGoldenHour = params.isGoldenHour
                     )
                 }
 
@@ -372,7 +376,9 @@ fun WeatherAnimationEngineLayer(
                         isStormClouds = false,
                         isNightClouds = false,
                         isDarkTheme = isDarkTheme,
-                        config = config
+                        config = config,
+                        scene = params.scene,
+                        isGoldenHour = params.isGoldenHour
                     )
                 }
 
@@ -383,7 +389,9 @@ fun WeatherAnimationEngineLayer(
                         isStormClouds = false,
                         isNightClouds = false,
                         isDarkTheme = isDarkTheme,
-                        config = config
+                        config = config,
+                        scene = params.scene,
+                        isGoldenHour = params.isGoldenHour
                     )
                     RealisticRainCanvas(
                         animationTimeSeconds = animationTimeSeconds,
@@ -400,7 +408,9 @@ fun WeatherAnimationEngineLayer(
                         isStormClouds = true,
                         isNightClouds = false,
                         isDarkTheme = isDarkTheme,
-                        config = config
+                        config = config,
+                        scene = params.scene,
+                        isGoldenHour = params.isGoldenHour
                     )
                     RealisticRainCanvas(
                         animationTimeSeconds = animationTimeSeconds,
@@ -417,7 +427,9 @@ fun WeatherAnimationEngineLayer(
                         isStormClouds = true,
                         isNightClouds = false,
                         isDarkTheme = isDarkTheme,
-                        config = config
+                        config = config,
+                        scene = params.scene,
+                        isGoldenHour = params.isGoldenHour
                     )
                     RealisticLightningCanvas(
                         animationTimeSeconds = animationTimeSeconds,
@@ -438,7 +450,9 @@ fun WeatherAnimationEngineLayer(
                         isStormClouds = false,
                         isNightClouds = false,
                         isDarkTheme = isDarkTheme,
-                        config = config
+                        config = config,
+                        scene = params.scene,
+                        isGoldenHour = params.isGoldenHour
                     )
                     RealisticSnowCanvas(
                         animationTimeSeconds = animationTimeSeconds,
@@ -454,7 +468,9 @@ fun WeatherAnimationEngineLayer(
                         isStormClouds = false,
                         isNightClouds = false,
                         isDarkTheme = isDarkTheme,
-                        config = config
+                        config = config,
+                        scene = params.scene,
+                        isGoldenHour = params.isGoldenHour
                     )
                     RealisticFogCanvas(
                         animationTimeSeconds = animationTimeSeconds,
@@ -476,7 +492,9 @@ fun WeatherAnimationEngineLayer(
                         isStormClouds = false,
                         isNightClouds = true,
                         isDarkTheme = isDarkTheme,
-                        config = config
+                        config = config,
+                        scene = params.scene,
+                        isGoldenHour = params.isGoldenHour
                     )
                 }
 
@@ -492,7 +510,9 @@ fun WeatherAnimationEngineLayer(
                         isStormClouds = false,
                         isNightClouds = true,
                         isDarkTheme = isDarkTheme,
-                        config = config
+                        config = config,
+                        scene = params.scene,
+                        isGoldenHour = params.isGoldenHour
                     )
                 }
             }
